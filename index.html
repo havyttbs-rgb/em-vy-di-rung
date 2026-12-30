@@ -75,7 +75,10 @@ const T=[
 ['20:50','💻 Học code / chuẩn bị content kênh','Mở đúng 1 file code hoặc 1 bản nháp','Chọn 1 việc: code 1 tính năng nhỏ hoặc viết 1 kịch bản',60,'Ghi 3 ý tưởng content',10],
 ['21:50','🧴 Skincare','Buộc tóc lên','Các bước skincare quen thuộc',30,'Rửa mặt và dưỡng ẩm',5],
 ['22:20','📝 Viết ghi chú','Mở ghi chú, gõ ngày hôm nay','Viết về hôm nay và việc cho ngày mai',15,'Viết 1 câu',3]];
-const M={'30k':['Trứng cuộn hành + rau muống luộc','Đậu phụ sốt cà chua + canh rau ngót','Cơm rang trứng + dưa chuột'],'50k':['Thịt băm rang + bắp cải luộc','Ức gà áp chảo + bí xanh xào','Cá nục kho cà + rau luộc'],'80k':['Bò xào súp lơ + canh trứng','Tôm rim + canh bí đỏ','Cá hồi phần nhỏ áp chảo + salad']};
+const M={
+'30k':['Trứng cuộn hành + rau muống xào tỏi','Đậu phụ sốt cà chua + bắp cải luộc','Cơm rang trứng + dưa chuột','Trứng kho + su su xào','Đậu phụ tẩm hành + rau cải luộc','Trứng chưng cà chua + đậu cô ve xào','Lạc rang muối + trứng luộc + rau muống luộc','Đậu phụ nhồi trứng rán + bí xanh luộc','Trứng đúc đậu phụ + cà rốt xào','Nấm xào đậu phụ + rau ngót luộc','Trứng rán lá mơ + khoai tây xào','Đậu phụ kho nấm + su hào luộc'],
+'50k':['Thịt băm rang + bắp cải luộc','Ức gà áp chảo + bí xanh xào','Cá nục kho cà + rau luộc','Thịt kho trứng + dưa chuột','Gà rang gừng + cải ngọt xào','Đậu phụ nhồi thịt sốt cà + rau luộc','Thịt ba chỉ rang cháy cạnh + su su luộc','Chả lá lốt + rau muống luộc','Trứng đúc thịt + đậu cô ve xào','Thịt lợn xào dứa + rau cải luộc','Cá rô phi phi lê sốt cà + bí đỏ xào','Đùi gà kho sả + giá xào hẹ'],
+'80k':['Bò xào súp lơ + trứng luộc','Tôm rim + bí đỏ xào','Cá hồi phần nhỏ áp chảo + salad','Sườn rim chua ngọt + cải luộc','Bò xào cần tây, cà chua + khoai tây','Mực xào dứa, cần tỏi','Đùi gà nướng mật ong + salad dưa chuột','Tôm thịt rang + đậu cô ve xào','Cá thu sốt cà chua + rau muống xào','Bò lúc lắc + ớt chuông, hành tây','Thịt nạc vai nướng sả + rau sống','Ức gà xào nấm + súp lơ luộc']};
 const FUN=['','','Gọi tên đồ vật quanh bạn bằng tiếng Trung.','Rủ một người bạn đi cùng cho khó huỷ hẹn.','Chọn sẵn bài hát yêu thích.','Đua với bài hát: xong trước khi hết nhạc.','Tưởng tượng lát nữa bạn dạy lại cho ai đó.','Bật một đoạn podcast ngắn.','Ngại gõ thì ghi âm giọng nói.'];
 const KEY='motviec',day=new Date().toDateString();
 let S={day,done:[],garden:[],e:1,budget:'50k',total:0,cups:0};
@@ -87,7 +90,7 @@ if(!S.order){S.order=[1,2,3,4,5,6,7,8];for(let i=7;i>0;i--){const j=Math.random(
 function save0(){try{localStorage.setItem('motviec',JSON.stringify(S))}catch(x){}}
 function plan(){const need=[3,5,8][S.e],done=S.order.filter(i=>S.done.includes(i)),rest=S.order.filter(i=>!S.done.includes(i));
  return [0,...done.concat(rest).slice(0,Math.max(need,done.length))].sort((a,b)=>a-b)}
-let cur,dish=0,timer,end=0,msg='';
+let cur,dish=Math.floor(Date.now()/864e5),timer,end=0,msg='';
 const $=s=>document.getElementById(s),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}};
 function btn(box,text,fn,cls,on){const b=document.createElement('button');b.textContent=text;b.onclick=fn;if(cls)b.className=cls;if(on!==undefined)b.setAttribute('aria-pressed',on);box.append(b);return b}
 function next(from=-1){stop();const left=plan().filter(i=>!S.done.includes(i));cur=left.find(i=>i>from);if(cur===undefined)cur=left[0]}
@@ -123,7 +126,7 @@ function draw(){
   const [at,name,first,full,fm,low,lm]=T[cur],what=full,min=fm;
   add('small','Lịch gợi ý: '+at);add('h2',name);add('p','Bước đầu tiên: '+first+'.');add('p',what+' (khoảng '+min+' phút)');
   if(cur===1){const r=row();Object.keys(M).forEach(k=>btn(r,k+'/bữa',()=>{S.budget=k;save();draw()},'',S.budget===k));
-   add('p','Món gợi ý: '+M[S.budget][dish%3]);btn(row(),'Đổi món',()=>{dish++;draw()});add('small','Mức tiền chỉ là ước chừng cho 1 người, giá tuỳ nơi mua.')}
+   add('p','Món gợi ý: '+M[S.budget][dish%M[S.budget].length]);btn(row(),'Đổi món',()=>{dish++;draw()});add('small','Mức tiền chỉ là ước chừng cho 1 người, giá tuỳ nơi mua.')}
   if(FUN[cur])add('p','Cho đỡ chán: '+FUN[cur]);
   const ring=add('div','');ring.id='ring';ring.innerHTML='<b id="clock">'+min+':00</b>';ring.style.background='var(--sun)';
   const r=row();btn(r,'Bắt đầu',()=>start(min),'p');btn(r,'Xong rồi',finish);
